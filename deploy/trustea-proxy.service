@@ -1,0 +1,17 @@
+[Unit]
+Description=Trustea API proxy (translate-rule + memories)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/trustea-proxy
+EnvironmentFile=/opt/trustea-proxy/.env
+Environment=PORT=3010
+ExecStart=/opt/trustea-proxy/node_modules/.bin/tsx /opt/trustea-proxy/server.ts
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/trustea-proxy.log
+StandardError=append:/var/log/trustea-proxy.log
+
+[Install]
+WantedBy=multi-user.target

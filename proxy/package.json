@@ -1,0 +1,11 @@
+{
+  "name": "trustea-proxy",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.0",
+    "@mysten-incubation/memwal": "^0.0.7",
+    "tsx": "^4.19.0"
+  }
+}

@@ -1,0 +1,45 @@
+# Trustea — HTTPS edge proxies to self-hosted Walrus Sites portal.
+# Single source of truth: Walrus quilt under site object 0x4701...c50c.
+
+server {
+    server_name trustea.fawesome.dev;
+
+    # ACME challenge stays local
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+        try_files $uri =404;
+    }
+
+    client_max_body_size 10M;
+
+    # Everything else goes to the Walrus portal on :9008,
+    # which injects the site subdomain in Host and serves from the quilt.
+    location / {
+        proxy_pass http://127.0.0.1:9008;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+
+    listen 443 ssl;
+    ssl_certificate /etc/letsencrypt/live/trustea.fawesome.dev/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/trustea.fawesome.dev/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+}
+
+server {
+    if ($host = trustea.fawesome.dev) {
+        return 301 https://$host$request_uri;
+    }
+    listen 80;
+    server_name trustea.fawesome.dev;
+    return 404;
+}

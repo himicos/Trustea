@@ -1,0 +1,47 @@
+# Portal configuration for testnet
+# Env vars override any value set here (for backward compatibility).
+
+network: testnet
+original_package_id: "0xf99aee9f21493e1590e7e5a9aea6f343a1f381031a04a732724871fc294be799"
+landing_page_oid_b36: "1p3repujoigwcqrk0w4itsxm7hs7xjl4hwgt3t0szn6evad83q"
+
+domain_name_length: 21
+b36_domain_resolution: true
+bring_your_own_domain: false
+enable_blocklist: false
+enable_allowlist: false
+
+# Format: url, retries (>= 0), metric (lower = higher priority)
+# Two independent testnet RPCs so object resolution survives one going down.
+# fullnode.testnet.sui.io was 404ing on every call as of 2026-07-28 (verified
+# via sui_getChainIdentifier) — demoted below the working publicnode mirror
+# instead of removed, in case it recovers.
+rpc_urls:
+  - url: https://sui-testnet-rpc.publicnode.com
+    retries: 2
+    metric: 100
+  - url: https://fullnode.testnet.sui.io
+    retries: 2
+    metric: 200
+
+# Diversified Walrus testnet aggregators. Ranked by measured warm latency on
+# 2026-07-03; each verified serving the site blob. A single flaky node now
+# rolls over to the next instead of erroring the whole page.
+# redundex.com and stakeengine.co.uk pruned 2026-07-28 — both connection-
+# refused/timed-out (not just 404), confirmed via direct curl.
+aggregator_urls:
+  - url: https://aggregator.walrus-testnet.walrus.space
+    retries: 2
+    metric: 100
+  - url: https://walrus-testnet-aggregator.natsai.xyz
+    retries: 2
+    metric: 400
+  - url: https://walrus-testnet-aggregator.chainbase.online
+    retries: 2
+    metric: 500
+  - url: https://wal-aggregator-testnet.staketab.org
+    retries: 2
+    metric: 600
+  - url: https://walrus-testnet.blockscope.net
+    retries: 2
+    metric: 700
